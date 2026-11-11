@@ -31,8 +31,7 @@ function launchPlan(info) {
   const env = Perm.nvidiaOffloadEnv();
   const kind = Perm.classify(argv);
   let extra = [];
-  if (kind === "chromium")
-    extra = ["--ozone-platform=x11"]; // Chromium-based browsers
+  if (kind === "chromium") extra = ["--ozone-platform=x11"]; // Chromium-based browsers
   else if (kind === "firefox") env["MOZ_ENABLE_WAYLAND"] = "0"; // Firefox
   // GTK/Qt apps: offload variables only (tested on GTK4)
   const cmd = extra.length

@@ -1,0 +1,16 @@
+{
+  "coc.preferences.formatOnSave": true,
+  "coc.preferences.formatterExtension": "oxc",
+  "prettier.enable": false,
+  "eslint.validate": null,
+  "eslint.format.enable": false,
+  "oxc.oxlint.enable": true,
+  "oxc.oxlint.run": "onType",
+  "oxc.oxlint.configPath": ".oxlintrc.json",
+  "oxc.oxlint.codeActionsOnSave": ["source.fixAll.oxc"],
+  "oxc.oxfmt.enable": true,
+  "oxc.oxfmt.formatterPriority": 99,
+  "diagnostic.virtualText": true,
+  "diagnostic.checkCurrentLine": true,
+  "javascript.suggestionActions.enabled": false
+}
