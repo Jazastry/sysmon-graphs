@@ -125,6 +125,23 @@ describe("extension: top bar items", () => {
       expect(visible("gpu") || visible("igpu")).toBeFalse();
       expect(visible("cpu")).toBeTrue();
     });
+    it("keeps switched-off items hidden when the extension starts again", () => {
+      ext.settings.set_boolean("show-ram", false);
+      ext.settings.set_boolean("show-net", false);
+      ext.settings.set_boolean("show-gpu", false);
+      ext.disable();
+      ext.enable();
+      expect(["ram", "net", "cpu", "temp", "disk"].map(visible)).toEqual([
+        false,
+        false,
+        true,
+        true,
+        true,
+      ]);
+      expect(visible("gpu") || visible("igpu")).toBeFalse();
+      expect(ext.settings.get_boolean("show-ram")).toBeFalse();
+      expect(ext.settings.get_boolean("show-gpu")).toBeFalse();
+    });
   });
 
   describe("sizes and text", () => {

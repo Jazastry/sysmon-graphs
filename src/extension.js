@@ -4,6 +4,7 @@
 import Clutter from "gi://Clutter";
 import Gio from "gi://Gio";
 import GLib from "gi://GLib";
+import Pango from "gi://Pango";
 import Shell from "gi://Shell";
 import St from "gi://St";
 
@@ -108,6 +109,22 @@ class History {
 // ---- small widget helpers ----------------------------------------------------------------
 function mkLabel(text, cls, extra = {}) {
   return new St.Label({ text, style_class: cls, y_align: CENTER, ...extra });
+}
+
+// A sentence that stays the width of the popover chart. A label's natural
+// width is its whole line, which would make this popover wider than the others.
+function wrapLabel(text, cls, extra = {}) {
+  const label = mkLabel(text, cls, extra);
+  label.clutter_text.line_wrap = true;
+  label.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
+  label.set_width(BIG_W);
+  return label;
+}
+
+function appNameLabel(text) {
+  const label = mkLabel(text, "sysmon-app-name", { x_expand: true });
+  label.clutter_text.ellipsize = Pango.EllipsizeMode.END;
+  return label;
 }
 
 function listRow(left, right, color = null) {
@@ -894,14 +911,16 @@ class GpuItem extends Item {
       const info = Gio.DesktopAppInfo.new(id);
       if (!info) continue; // uninstalled since it was added
       count++;
-      const line = new St.BoxLayout({ style_class: "sysmon-app-line" });
+      const line = new St.BoxLayout({
+        style_class: "sysmon-app-line",
+        x_expand: true,
+        width: BIG_W,
+      });
       const row = new St.BoxLayout({ style_class: "sysmon-app-row" });
       const gicon = info.get_icon();
       if (gicon)
         row.add_child(new St.Icon({ gicon, icon_size: 18, y_align: CENTER }));
-      row.add_child(
-        mkLabel(info.get_name(), "sysmon-app-name", { x_expand: true }),
-      );
+      row.add_child(appNameLabel(info.get_name()));
       row.add_child(mkLabel("Run on NVIDIA", "sysmon-app-run"));
       const run = new St.Button({
         style_class: "sysmon-app",
@@ -952,15 +971,15 @@ class GpuItem extends Item {
       });
       this.appBox.add_child(add);
     }
-    if (this._warn) this.appBox.add_child(mkLabel(this._warn, "sysmon-warn"));
+    if (this._warn) this.appBox.add_child(wrapLabel(this._warn, "sysmon-warn"));
     this.appBox.add_child(
-      mkLabel(
+      wrapLabel(
         "Quit an app completely first (browsers may keep a background process), otherwise it keeps its current GPU. Browsers are started through XWayland on NVIDIA.",
         "sysmon-caption",
       ),
     );
     this.appBox.add_child(
-      mkLabel(
+      wrapLabel(
         "Always: the app also uses NVIDIA when started from the Dock or app grid. This edits its launcher entry in ~/.local/share/applications; switching it off (or removing the app here) restores it.",
         "sysmon-caption",
       ),
@@ -993,6 +1012,8 @@ class GpuItem extends Item {
       hscrollbar_policy: St.PolicyType.NEVER,
       vscrollbar_policy: St.PolicyType.AUTOMATIC,
       overlay_scrollbars: true,
+      x_expand: true,
+      width: BIG_W,
     });
     scroll.set_height(220);
     const list = new St.BoxLayout({ vertical: true });
@@ -1006,14 +1027,13 @@ class GpuItem extends Item {
       const gicon = info.get_icon();
       if (gicon)
         row.add_child(new St.Icon({ gicon, icon_size: 18, y_align: CENTER }));
-      row.add_child(
-        mkLabel(info.get_name(), "sysmon-app-name", { x_expand: true }),
-      );
+      row.add_child(appNameLabel(info.get_name()));
       const btn = new St.Button({
         style_class: "sysmon-app",
         child: row,
         can_focus: true,
         x_expand: true,
+        width: BIG_W,
       });
       btn.connect("clicked", () => {
         this._picking = false;
@@ -1044,7 +1064,7 @@ class GpuItem extends Item {
     this.gfxBox.add_child(listRow("Current", info.detected || "unknown"));
     if (info.locked) {
       this.gfxBox.add_child(
-        mkLabel(
+        wrapLabel(
           "A BIOS administrator password is set, so the mode cannot be changed from here.",
           "sysmon-caption",
         ),
@@ -1065,7 +1085,7 @@ class GpuItem extends Item {
     }
     if (g.pending) {
       this.gfxBox.add_child(
-        mkLabel(this._gfxWarning(g.pending), "sysmon-warn", { x_expand: true }),
+        wrapLabel(this._gfxWarning(g.pending), "sysmon-warn"),
       );
       const row = new St.BoxLayout({ style_class: "sysmon-app-row" });
       const ok = new St.Button({
@@ -1089,16 +1109,15 @@ class GpuItem extends Item {
     }
     if (g.busy)
       this.gfxBox.add_child(
-        mkLabel("Waiting for authentication…", "sysmon-caption"),
+        wrapLabel("Waiting for authentication…", "sysmon-caption"),
       );
-    if (g.msg)
-      this.gfxBox.add_child(mkLabel(g.msg, "sysmon-warn", { x_expand: true }));
+    if (g.msg) this.gfxBox.add_child(wrapLabel(g.msg, "sysmon-warn"));
     if (info.pendingReboot && !g.msg)
       this.gfxBox.add_child(
-        mkLabel("A BIOS change is waiting for a reboot.", "sysmon-warn"),
+        wrapLabel("A BIOS change is waiting for a reboot.", "sysmon-warn"),
       );
     this.gfxBox.add_child(
-      mkLabel(
+      wrapLabel(
         "Stored in the BIOS; takes effect after a reboot. Asks for your password. Can also be changed in the BIOS setup (F2 at boot).",
         "sysmon-caption",
       ),
@@ -1285,13 +1304,9 @@ class GpuItem extends Item {
     this.gpuBox.destroy_all_children();
     if (!gpu) return;
     if (gpu.state !== "active") {
-      const note = mkLabel(
-        GPU_STATE_TEXT[gpu.state] || gpu.state,
-        "sysmon-key",
+      this.gpuBox.add_child(
+        wrapLabel(GPU_STATE_TEXT[gpu.state] || gpu.state, "sysmon-key"),
       );
-      note.clutter_text.line_wrap = true;
-      note.set_width(BIG_W);
-      this.gpuBox.add_child(note);
       return;
     }
     if (gpu.load !== null)
@@ -1382,6 +1397,10 @@ export default class SysMonGraphs extends Extension {
         "right",
       ),
     );
+    // The panel calls container.show() while inserting each indicator, which
+    // undoes a hide applied while the item was constructed. Apply the saved
+    // show/hide again so a switch that is off stays off on the next login.
+    for (const item of this.items) item.applyCfg(this.cfg);
 
     // Keep the graphs at the far left of the top bar's right-hand side, even when other
     // extensions add their icons later.

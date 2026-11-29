@@ -115,6 +115,8 @@ export const Main = {
     height: 32,
     get_transformed_position: () => [0, 0],
     addToStatusArea(role, ind, pos) {
+      // Shell's Panel._addToPanelBox calls container.show() while inserting the indicator.
+      ind.container.visible = true;
       rightBox.children.splice(pos, 0, ind.container);
     },
   },

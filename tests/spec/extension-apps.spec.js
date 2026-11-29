@@ -1,4 +1,5 @@
 import Gio from "gi://Gio";
+import Pango from "gi://Pango";
 import {
   createExtension,
   item,
@@ -75,6 +76,25 @@ describe("extension: apps on NVIDIA", () => {
       expect(offered.length).toBeGreaterThan(0);
       expect(offered).not.toContain("Fake App");
       expect(offered).toContain("Fake Firefox");
+    });
+    it("stays as wide as the other popovers: notes wrap at the chart width", () => {
+      ext.settings.set_strv("gpu-apps", ["fake-app.desktop"]);
+      const width = g.big.width;
+      const notes = find(g.appBox, (n) => n.style_class === "sysmon-caption");
+      expect(notes.length).toBeGreaterThan(0);
+      for (const note of notes) {
+        expect(note.clutter_text.line_wrap).toBeTrue();
+        expect(note.width).toBe(width);
+      }
+      expect(appLines()[0].width).toBe(width);
+      const name = find(
+        g.appBox,
+        (n) => n.style_class === "sysmon-app-name",
+      )[0];
+      expect(name.clutter_text.ellipsize).toBe(Pango.EllipsizeMode.END);
+      g.show();
+      clickButton(byClass(g.appBox, "sysmon-link")[0]);
+      expect(byClass(g.appBox, "sysmon-picker")[0].width).toBe(width);
     });
     it("the x button removes the app", () => {
       ext.settings.set_strv("gpu-apps", ["fake-app.desktop"]);
