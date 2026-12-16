@@ -28,9 +28,21 @@ function fake(cls) {
 }
 const A = fake(Object);
 
-export const Clutter = {ActorAlign: {CENTER: 1}, AnimationMode: {EASE_OUT_QUAD: 1}, BUTTON_PRIMARY: 1, EVENT_PROPAGATE: false, EVENT_STOP: true};
+export const Clutter = {ActorAlign: {CENTER: 1}, Orientation: {HORIZONTAL: 0, VERTICAL: 1}, AnimationMode: {EASE_OUT_QUAD: 1}, BUTTON_PRIMARY: 1, EVENT_PROPAGATE: false, EVENT_STOP: true};
+// St.BoxLayout as in GNOME 48+ ('orientation'; GNOME 51 rejects 'vertical'). legacy = GNOME 45-47, which only has 'vertical'.
+export const boxLayout = {legacy: false};
+class BoxLayout extends A {
+    constructor(props = {}) {
+        if (!boxLayout.legacy && 'vertical' in props) throw new Error('No property vertical on StBoxLayout');
+        if (boxLayout.legacy && 'orientation' in props) throw new Error('No property orientation on StBoxLayout');
+        super(props);
+        if (boxLayout.legacy) this.vertical = props.vertical ?? false;
+        else this.orientation = props.orientation ?? 0;
+    }
+}
+
 export const St = {
-    ScrollView: A, PolicyType: {NEVER: 1, AUTOMATIC: 2}, Button: A, Icon: A, BoxLayout: A, DrawingArea: A, Widget: A,
+    ScrollView: A, PolicyType: {NEVER: 1, AUTOMATIC: 2}, Button: A, Icon: A, BoxLayout, DrawingArea: A, Widget: A,
     Label: class extends A { constructor(p) { super(p); this.clutter_text = {set_markup(m) { this.markup = m; }}; } },
 };
 

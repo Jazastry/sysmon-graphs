@@ -1,4 +1,5 @@
 import {createExtension, item, hover, click} from '../helpers/ext-harness.js';
+import {Clutter, boxLayout} from '../helpers/gnome-stubs.js';
 import {sleep, waitFor} from '../helpers/world.js';
 
 // hover opens a popover, leaving closes it; a click pins it open; a second click closes it again
@@ -61,5 +62,27 @@ describe('extension: popovers', () => {
         click(cpu);
         expect(() => ext.disable()).not.toThrow();
         ext.enable();
+    });
+});
+
+// GNOME 48+ boxes are turned vertical with 'orientation' (51 has nothing else), 45-47 with 'vertical'
+describe('extension: vertical boxes', () => {
+    afterEach(() => { boxLayout.legacy = false; });
+
+    const popoverAndBody = async legacy => {
+        boxLayout.legacy = legacy;
+        const ext = await createExtension();
+        const cpu = item(ext, 'cpu');
+        const boxes = [cpu.pop, cpu.body];
+        ext.disable();
+        return boxes;
+    };
+
+    it("uses 'orientation' where St.BoxLayout has it", async () => {
+        for (const box of await popoverAndBody(false)) expect(box.orientation).toBe(Clutter.Orientation.VERTICAL);
+    });
+
+    it("falls back to 'vertical' on GNOME 45-47", async () => {
+        for (const box of await popoverAndBody(true)) expect(box.vertical).toBeTrue();
     });
 });

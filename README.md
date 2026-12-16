@@ -3,7 +3,7 @@
 Smooth CPU / RAM / CPU-temperature / network / disk graphs in the GNOME top bar.
 Hover any graph for a detail popover (per-core CPU, top processes, sensors, interfaces, filesystems).
 
-Tested API-wise against GNOME Shell 46 (Ubuntu 24.04); metadata also lists 45, 47, 48.
+Supports GNOME Shell 45 to 51 (the list in `src/metadata.json`). Checked in a headless GNOME Shell 51 (Ubuntu 26.10).
 
 ## Project layout
     src/        the extension itself (this folder is what gets installed)

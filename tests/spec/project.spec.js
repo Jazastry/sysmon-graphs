@@ -11,8 +11,9 @@ describe('project', () => {
     describe('metadata.json', () => {
         it('has the uuid "sysmon-graphs@jazastry"', () => { expect(meta.uuid).toBe('sysmon-graphs@jazastry'); });
         it('only uses characters GNOME allows in a uuid', () => { expect(meta.uuid).toMatch(/^[-a-zA-Z0-9@._]+$/); });
-        it('supports GNOME Shell 46 and has an integer version', () => {
+        it('supports GNOME Shell 46 and 51 and has an integer version', () => {
             expect(meta['shell-version']).toContain('46');
+            expect(meta['shell-version']).toContain('51');
             expect(Number.isInteger(meta.version)).toBeTrue();
         });
         it('names a settings schema that ships in schemas/', () => {

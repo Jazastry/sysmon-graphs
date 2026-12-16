@@ -83,6 +83,14 @@ class History {
 }
 
 // ---- small widget helpers ----------------------------------------------------------------
+// A vertical St.BoxLayout. GNOME 48 added 'orientation' and 51 has no 'vertical' any more; 45-47 only have 'vertical'.
+function vbox(props = {}) {
+    const box = new St.BoxLayout(props);
+    if ('orientation' in box) box.orientation = Clutter.Orientation.VERTICAL;
+    else box.vertical = true;
+    return box;
+}
+
 function mkLabel(text, cls, extra = {}) {
     return new St.Label({text, style_class: cls, y_align: CENTER, ...extra});
 }
@@ -157,14 +165,14 @@ class Item {
         this.button.add_child(box);
 
         // popover (plain actor in the top chrome: hover only, no modal grab)
-        this.pop = new St.BoxLayout({
-            vertical: true, style_class: 'sysmon-popover',
+        this.pop = vbox({
+            style_class: 'sysmon-popover',
             reactive: true, track_hover: true, visible: false, opacity: 0,
         });
         Main.layoutManager.addTopChrome(this.pop);
 
         const head = new St.BoxLayout({style_class: 'sysmon-head'});
-        const titles = new St.BoxLayout({vertical: true, x_expand: true, y_align: CENTER});
+        const titles = vbox({x_expand: true, y_align: CENTER});
         this.title = mkLabel(this.titleText(), 'sysmon-title');
         this.title.set_style(`color: ${color};`);
         this.subtitle = mkLabel('', 'sysmon-subtitle');
@@ -181,7 +189,7 @@ class Item {
         this.caption = mkLabel(this.captionText(), 'sysmon-caption');
         this.pop.add_child(this.caption);
 
-        this.body = new St.BoxLayout({vertical: true, style_class: 'sysmon-body'});
+        this.body = vbox({style_class: 'sysmon-body'});
         this.pop.add_child(this.body);
         this.buildBody();
 
@@ -358,9 +366,9 @@ class Item {
 class ProcList {
     constructor(title, fmt) {
         this.fmt = fmt;
-        this.actor = new St.BoxLayout({vertical: true});
+        this.actor = vbox();
         this.actor.add_child(mkLabel(title, 'sysmon-section'));
-        this.list = new St.BoxLayout({vertical: true});
+        this.list = vbox();
         this.actor.add_child(this.list);
     }
     set(rows, measured = true) {
@@ -390,7 +398,7 @@ class CpuItem extends Item {
         this.up = new KV('Uptime');
         for (const kv of [this.load, this.freq, this.up]) this.body.add_child(kv.actor);
         this.body.add_child(mkLabel('CORES', 'sysmon-section'));
-        this.coreBox = new St.BoxLayout({vertical: true});
+        this.coreBox = vbox();
         this.body.add_child(this.coreBox);
         this._cores = [];
         this.procs = new ProcList('TOP PROCESSES (% OF TOTAL CPU)', p => `${p.cpu.toFixed(1)}%`);
@@ -481,11 +489,11 @@ class TempItem extends Item {
     alertKeys() { return ['temp']; }
     range() { return {lo: 20, hi: 100}; }
     buildBody() {
-        this.sensorBox = new St.BoxLayout({vertical: true});
+        this.sensorBox = vbox();
         this.body.add_child(mkLabel('SENSORS', 'sysmon-section'));
         this.body.add_child(this.sensorBox);
         this.fanTitle = mkLabel('FANS', 'sysmon-section');
-        this.fanBox = new St.BoxLayout({vertical: true});
+        this.fanBox = vbox();
         this.body.add_child(this.fanTitle);
         this.body.add_child(this.fanBox);
     }
@@ -529,7 +537,7 @@ class NetItem extends Item {
         this.tx = new KV('Sent since boot');
         for (const kv of [this.dl, this.ul, this.rx, this.tx]) this.body.add_child(kv.actor);
         this.body.add_child(mkLabel('INTERFACES', 'sysmon-section'));
-        this.ifBox = new St.BoxLayout({vertical: true});
+        this.ifBox = vbox();
         this.body.add_child(this.ifBox);
     }
     setPanel(snap) {
@@ -566,7 +574,7 @@ class DiskItem extends Item {
         this.body.add_child(this.rd.actor);
         this.body.add_child(this.wr.actor);
         this.body.add_child(mkLabel('FILESYSTEMS', 'sysmon-section'));
-        this.mountBox = new St.BoxLayout({vertical: true});
+        this.mountBox = vbox();
         this.body.add_child(this.mountBox);
     }
     setPanel(snap) {
@@ -634,15 +642,15 @@ class GpuItem extends Item {
         this.modeRow = new KV('Graphics mode');
         this.body.add_child(this.modeRow.actor);
         this.modeRow.actor.visible = false;
-        this.gpuBox = new St.BoxLayout({vertical: true});
+        this.gpuBox = vbox();
         this.body.add_child(this.gpuBox);
-        this.gfxBox = new St.BoxLayout({vertical: true});     // BIOS graphics mode (only in one of the two popovers)
+        this.gfxBox = vbox();     // BIOS graphics mode (only in one of the two popovers)
         this.body.add_child(this.gfxBox);
         this._gfx = {pending: null, busy: false, msg: null};
         if (this.role !== 'nvidia') return;       // the app launcher belongs to the dedicated GPU
 
         this.body.add_child(mkLabel('APPS ON THE DEDICATED GPU', 'sysmon-section'));
-        this.appBox = new St.BoxLayout({vertical: true});
+        this.appBox = vbox();
         this.body.add_child(this.appBox);
     }
 
@@ -700,7 +708,7 @@ class GpuItem extends Item {
     }
 
     _buildPicker(chosen) {
-        const wrap = new St.BoxLayout({vertical: true, style_class: 'sysmon-picker-wrap'});
+        const wrap = vbox({style_class: 'sysmon-picker-wrap'});
         const head = new St.BoxLayout({style_class: 'sysmon-app-row'});
         head.add_child(mkLabel('Choose an app to add', 'sysmon-key', {x_expand: true}));
         const cancel = new St.Button({style_class: 'sysmon-link', can_focus: true,
@@ -714,7 +722,7 @@ class GpuItem extends Item {
             vscrollbar_policy: St.PolicyType.AUTOMATIC, overlay_scrollbars: true,
         });
         scroll.set_height(220);
-        const list = new St.BoxLayout({vertical: true});
+        const list = vbox();
         const apps = Gio.AppInfo.get_all()
             .filter(a => a.should_show() && a.get_id() && !chosen.includes(a.get_id()))
             .sort((x, y) => x.get_name().localeCompare(y.get_name()));
