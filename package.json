@@ -5,9 +5,15 @@
   "description": "GNOME Shell extension: smooth CPU, RAM, GPU, temperature, network and disk graphs in the top bar",
   "scripts": {
     "test": "bash tests/run.sh",
-    "install-extension": "bash scripts/install-extension.sh"
+    "install-extension": "bash scripts/install-extension.sh",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check"
   },
   "devDependencies": {
-    "jasmine-core": "^5.13.0"
+    "jasmine-core": "^5.13.0",
+    "oxfmt": "^0.78.0",
+    "oxlint": "^1.93.0"
   }
 }
